@@ -15,10 +15,12 @@ import Profile from "./pages/Profile";
 import Support from "./pages/Support";
 import CommissionHistory from "./pages/CommissionHistory";
 import AccountSettings from "./pages/AccountSettings";
+import VendorReview from "./pages/VendorReview";
+
 import VendorRegistrationStep1 from "./pages/vendor-registration/VendorRegistrationStep1";
 import VendorRegistrationStep2 from "./pages/vendor-registration/VendorRegistrationStep2";
 import VendorRegistrationStep3 from "./pages/vendor-registration/VendorRegistrationStep3";
-import VendorReview from "./pages/VendorReview";
+import VendorRegistrationSuccess from "./pages/vendor-registration/VendorRegistrationSuccess";
 
 const ProtectedPage = ({ children }) => {
   return (
@@ -55,14 +57,13 @@ export default function App() {
       />
 
       <Route
-  path="/vendors/:vendorId"
-  element={
-    <ProtectedPage>
-      <VendorReview />
-    </ProtectedPage>
-  }
-/>
-
+        path="/vendors/:vendorId"
+        element={
+          <ProtectedPage>
+            <VendorReview />
+          </ProtectedPage>
+        }
+      />
 
       <Route
         path="/leads"
@@ -117,18 +118,42 @@ export default function App() {
           </ProtectedPage>
         }
       />
-      <Route path="/vendor-registration"
+
+      <Route
+        path="/vendor-registration"
         element={
-          <ProtectedPage><VendorRegistrationStep1 /></ProtectedPage>
-        } />
-      <Route path="/vendor-registration/contact"
+          <ProtectedPage>
+            <VendorRegistrationStep1 />
+          </ProtectedPage>
+        }
+      />
+
+      <Route
+        path="/vendor-registration/contact"
         element={
-          <ProtectedPage><VendorRegistrationStep2 /></ProtectedPage>
-        } />
-      <Route path="/vendor-registration/details"
+          <ProtectedPage>
+            <VendorRegistrationStep2 />
+          </ProtectedPage>
+        }
+      />
+
+      <Route
+        path="/vendor-registration/details"
         element={
-          <ProtectedPage><VendorRegistrationStep3 /></ProtectedPage>
-        } />
+          <ProtectedPage>
+            <VendorRegistrationStep3 />
+          </ProtectedPage>
+        }
+      />
+
+      <Route
+        path="/vendor-registration/success"
+        element={
+          <ProtectedPage>
+            <VendorRegistrationSuccess />
+          </ProtectedPage>
+        }
+      />
 
       <Route
         path="*"

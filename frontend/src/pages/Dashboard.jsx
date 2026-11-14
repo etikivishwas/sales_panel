@@ -5,13 +5,13 @@ import {
   FiBriefcase,
   FiCheckCircle,
   FiClock,
-  FiDollarSign,
   FiGift,
   FiPlus,
   FiRefreshCw,
   FiTrendingUp,
   FiUsers,
 } from "react-icons/fi";
+import { FaIndianRupeeSign } from "react-icons/fa6";
 import Header from "../components/Header";
 import BottomNav from "../components/BottomNav";
 import { dashboard } from "../services/api";
@@ -38,6 +38,9 @@ const getStatusClass = (status) => {
   return "status-pending";
 };
 
+const getVendorId = (vendor) =>
+  vendor?.id || vendor?.vendorId || vendor?._id || "";
+
 export default function Dashboard() {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -53,8 +56,8 @@ export default function Dashboard() {
       console.error("Dashboard loading error:", requestError);
       setError(
         requestError?.response?.data?.message ||
-          requestError?.message ||
-          "The dashboard could not be loaded."
+        requestError?.message ||
+        "The dashboard could not be loaded."
       );
     } finally {
       setLoading(false);
@@ -81,7 +84,7 @@ export default function Dashboard() {
         label: "Paid commissions",
         value: money(metrics.paidCommissions),
         description: "Commission from paid listings",
-        icon: FiDollarSign,
+        icon: FaIndianRupeeSign,
         className: "paid-commissions",
       },
       {
@@ -189,20 +192,78 @@ export default function Dashboard() {
 
               {recentRegistrations.length > 0 ? (
                 <div className="registration-list">
-                  {recentRegistrations.map((vendor) => (
-                    <article className="registration-item" key={vendor.id}>
-                      <span className="registration-avatar">
-                        {vendor.initials || vendor.name?.slice(0, 2).toUpperCase() || "VN"}
-                      </span>
-                      <span className="registration-info">
-                        <strong>{vendor.name || "Vendor"}</strong>
-                        <small>{vendor.serviceType || "General Service"}</small>
-                      </span>
-                      <em className={`registration-status ${getStatusClass(vendor.status)}`}>
-                        {formatStatus(vendor.status)}
-                      </em>
-                    </article>
-                  ))}
+                  {recentRegistrations.map((vendor) => {
+                    const vendorId = getVendorId(vendor);
+
+                    if (!vendorId) {
+                      return (
+                        <article
+                          className="registration-item registration-item-disabled"
+                          key={vendor.name || Math.random()}
+                        >
+                          <span className="registration-avatar">
+                            {vendor.initials ||
+                              vendor.name?.slice(0, 2).toUpperCase() ||
+                              "VN"}
+                          </span>
+
+                          <span className="registration-info">
+                            <strong>{vendor.name || "Vendor"}</strong>
+                            <small>
+                              {vendor.serviceType ||
+                                vendor.categoryName ||
+                                "General Service"}
+                            </small>
+                          </span>
+
+                          <em
+                            className={`registration-status ${getStatusClass(
+                              vendor.status || vendor.registrationStatus
+                            )}`}
+                          >
+                            {formatStatus(
+                              vendor.status || vendor.registrationStatus
+                            )}
+                          </em>
+                        </article>
+                      );
+                    }
+
+                    return (
+                      <Link
+                        to={`/vendors/${vendorId}`}
+                        className="registration-item registration-item-link"
+                        key={vendorId}
+                        aria-label={`View ${vendor.name || "vendor"} registration`}
+                      >
+                        <span className="registration-avatar">
+                          {vendor.initials ||
+                            vendor.name?.slice(0, 2).toUpperCase() ||
+                            "VN"}
+                        </span>
+
+                        <span className="registration-info">
+                          <strong>{vendor.name || "Vendor"}</strong>
+
+                          <small>
+                            {vendor.serviceType ||
+                              vendor.categoryName ||
+                              "General Service"}
+                          </small>
+                        </span>
+
+                        <em
+                          className={`registration-status ${getStatusClass(
+                            vendor.status || vendor.registrationStatus
+                          )}`}
+                        >
+                          {formatStatus(
+                            vendor.status || vendor.registrationStatus
+                          )}
+                        </em>
+                      </Link>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="registration-empty">
@@ -304,9 +365,58 @@ a:focus-visible,button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,
 .view-all{padding:7px 9px;display:flex;align-items:center;gap:4px;border:1px solid var(--sd-line);border-radius:9px;background:var(--sd-white);color:var(--sd-primary-dark);font-size:8px;font-weight:700;text-decoration:none;transition:color .2s,background-color .2s,border-color .2s}
 .view-all:hover{color:var(--sd-accent-dark);background:var(--sd-accent-soft);border-color:var(--sd-accent)}
 .registration-list{overflow:hidden;border:1px solid var(--sd-line);border-radius:17px;background:var(--sd-white);box-shadow:0 8px 24px rgba(24,50,59,.06)}
-.registration-item{min-height:72px;padding:11px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e8f0ee;background:var(--sd-white);transition:background-color .2s}
-.registration-item:hover{background:#fbfdfd}
-.registration-item:last-child{border-bottom:0}
+.registration-item{
+  width:100%;
+  min-height:72px;
+  padding:11px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:0;
+  border-bottom:1px solid #e8f0ee;
+  background:var(--sd-white);
+  color:inherit;
+  text-align:left;
+  text-decoration:none;
+  transition:
+    background-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.registration-item-link{
+  cursor:pointer;
+}
+
+.registration-item-link:hover{
+  position:relative;
+  z-index:1;
+  background:#f6fbfa;
+  box-shadow:inset 3px 0 0 var(--sd-primary);
+}
+
+.registration-item-link:active{
+  background:var(--sd-primary-soft);
+  transform:scale(.995);
+}
+
+.registration-item-link:focus-visible{
+  position:relative;
+  z-index:2;
+  outline:none;
+  background:#f6fbfa;
+  box-shadow:
+    inset 3px 0 0 var(--sd-primary),
+    0 0 0 3px rgba(255,138,76,.25);
+}
+
+.registration-item-disabled{
+  cursor:default;
+}
+
+.registration-item:last-child{
+  border-bottom:0;
+}
 .registration-avatar{width:41px;height:41px;display:grid;place-items:center;flex:none;border-radius:13px;background:var(--sd-primary-soft);color:var(--sd-primary-dark);font-size:9px;font-weight:800}
 .registration-info{min-width:0;flex:1;display:flex;flex-direction:column}
 .registration-info strong,.registration-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
