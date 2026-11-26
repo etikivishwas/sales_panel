@@ -5,7 +5,6 @@ import {
   FiAward,
   FiBarChart2,
   FiChevronRight,
-  FiDollarSign,
   FiFileText,
   FiHelpCircle,
   FiLogOut,
@@ -16,14 +15,14 @@ import {
   FiTrendingUp,
   FiUsers,
 } from "react-icons/fi";
-
+import { FaRupeeSign } from "react-icons/fa";
 import Header from "../components/Header";
 import BottomNav from "../components/BottomNav";
 import { getProfile } from "../services/api";
 
 const managementItems = [
   {
-    icon: FiDollarSign,
+    icon: FaRupeeSign,
     title: "My Earnings",
     text: "View current balance and withdrawal history",
     path: "/withdraw",

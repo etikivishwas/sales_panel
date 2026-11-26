@@ -38,6 +38,19 @@ const EMPTY_STEP3 = {
   termsAccepted: false,
 };
 
+const BUSINESS_TIME_OPTIONS = Array.from(
+  { length: 48 },
+  (_, index) => {
+    const totalMinutes = index * 30;
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    return `${String(hours).padStart(2, "0")}:${String(
+      minutes
+    ).padStart(2, "0")}`;
+  }
+);
+
 export default function VendorRegistrationStep3() {
   const navigate = useNavigate();
 
@@ -181,9 +194,9 @@ export default function VendorRegistrationStep3() {
         ...previous,
         services: serviceAlreadySelected
           ? currentServices.filter(
-              (currentService) =>
-                currentService !== service
-            )
+            (currentService) =>
+              currentService !== service
+          )
           : [...currentServices, service],
       };
     });
@@ -319,7 +332,7 @@ export default function VendorRegistrationStep3() {
       };
 
       const body = new FormData();
-nd(
+      body.append(
         "registration",
         JSON.stringify(registrationData)
       );
@@ -367,8 +380,8 @@ nd(
 
       setError(
         requestError?.response?.data?.message ||
-          requestError?.message ||
-          "Registration could not be completed. Please try again."
+        requestError?.message ||
+        "Registration could not be completed. Please try again."
       );
 
       submissionStarted.current = false;
@@ -402,9 +415,9 @@ nd(
 
   const customServices = Array.isArray(form.services)
     ? form.services.filter(
-        (service) =>
-          !defaultServices.includes(service)
-      )
+      (service) =>
+        !defaultServices.includes(service)
+    )
     : [];
 
   const displayedServices = [
@@ -561,13 +574,12 @@ nd(
                       type="button"
                       key={service}
                       disabled={submitting}
-                      className={`vr-chip ${
-                        selectedServices.has(
-                          service
-                        )
+                      className={`vr-chip ${selectedServices.has(
+                        service
+                      )
                           ? "active"
                           : ""
-                      }`}
+                        }`}
                       onClick={() =>
                         toggleService(service)
                       }
@@ -662,8 +674,7 @@ nd(
               <label className="vr-field">
                 Opening Time
 
-                <input
-                  type="time"
+                <select
                   value={form.openingTime}
                   disabled={submitting}
                   onChange={(event) =>
@@ -672,14 +683,23 @@ nd(
                       event.target.value
                     )
                   }
-                />
+                >
+                  <option value="">
+                    Select opening time
+                  </option>
+
+                  {BUSINESS_TIME_OPTIONS.map((time) => (
+                    <option key={`opening-${time}`} value={time}>
+                      {time}
+                    </option>
+                  ))}
+                </select>
               </label>
 
               <label className="vr-field">
                 Closing Time
 
-                <input
-                  type="time"
+                <select
                   value={form.closingTime}
                   disabled={submitting}
                   onChange={(event) =>
@@ -688,7 +708,17 @@ nd(
                       event.target.value
                     )
                   }
-                />
+                >
+                  <option value="">
+                    Select closing time
+                  </option>
+
+                  {BUSINESS_TIME_OPTIONS.map((time) => (
+                    <option key={`closing-${time}`} value={time}>
+                      {time}
+                    </option>
+                  ))}
+                </select>
               </label>
             </div>
 
