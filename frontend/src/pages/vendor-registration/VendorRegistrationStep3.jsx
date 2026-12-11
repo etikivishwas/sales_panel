@@ -38,18 +38,30 @@ const EMPTY_STEP3 = {
   termsAccepted: false,
 };
 
-const BUSINESS_TIME_OPTIONS = Array.from(
-  { length: 48 },
-  (_, index) => {
-    const totalMinutes = index * 30;
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
+const BUSINESS_TIME_OPTIONS = [
+  "24:00",
+  ...Array.from(
+    { length: 48 },
+    (_, index) => {
+      const totalMinutes = index * 30;
 
-    return `${String(hours).padStart(2, "0")}:${String(
-      minutes
-    ).padStart(2, "0")}`;
-  }
-);
+      const hours = Math.floor(
+        totalMinutes / 60
+      );
+
+      const minutes =
+        totalMinutes % 60;
+
+      return `${String(hours).padStart(
+        2,
+        "0"
+      )}:${String(minutes).padStart(
+        2,
+        "0"
+      )}`;
+    }
+  ),
+];
 
 export default function VendorRegistrationStep3() {
   const navigate = useNavigate();
@@ -276,13 +288,37 @@ export default function VendorRegistrationStep3() {
       };
     }
 
+    if (!form.openingTime) {
+      return {
+        message: "Select opening time.",
+      };
+    }
+
     if (
-      !form.openingTime ||
-      !form.closingTime ||
+      form.openingTime !== "24:00" &&
+      !form.closingTime
+    ) {
+      return {
+        message:
+          "Select closing time.",
+      };
+    }
+
+    if (
+      form.openingTime !== "24:00" &&
       form.openingTime === form.closingTime
     ) {
       return {
-        message: "Enter valid opening and closing times.",
+        message:
+          "Opening and closing time cannot be the same.",
+      };
+    }
+    const uploadedDocuments = Object.values(documents).filter(Boolean);
+
+    if (uploadedDocuments.length === 0) {
+      return {
+        message:
+          "Please upload at least one business verification document.",
       };
     }
 
@@ -577,8 +613,8 @@ export default function VendorRegistrationStep3() {
                       className={`vr-chip ${selectedServices.has(
                         service
                       )
-                          ? "active"
-                          : ""
+                        ? "active"
+                        : ""
                         }`}
                       onClick={() =>
                         toggleService(service)
@@ -677,12 +713,29 @@ export default function VendorRegistrationStep3() {
                 <select
                   value={form.openingTime}
                   disabled={submitting}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    const selectedTime =
+                      event.target.value;
+
                     updateForm(
                       "openingTime",
-                      event.target.value
-                    )
-                  }
+                      selectedTime
+                    );
+
+                    if (selectedTime === "24:00") {
+                      updateForm(
+                        "closingTime",
+                        "24:00"
+                      );
+                    } else if (
+                      form.closingTime === "24:00"
+                    ) {
+                      updateForm(
+                        "closingTime",
+                        ""
+                      );
+                    }
+                  }}
                 >
                   <option value="">
                     Select opening time
@@ -701,7 +754,10 @@ export default function VendorRegistrationStep3() {
 
                 <select
                   value={form.closingTime}
-                  disabled={submitting}
+                  disabled={
+                    submitting ||
+                    form.openingTime === "24:00"
+                  }
                   onChange={(event) =>
                     updateForm(
                       "closingTime",
@@ -727,9 +783,10 @@ export default function VendorRegistrationStep3() {
             </h3>
 
             <p className="vr-section-copy">
-              Upload relevant documents to verify
-              the business. PDF, JPG or PNG, up to
-              5 MB each.
+              Upload at least one business verification
+              document (GST, MSME, Trade License or
+              any relevant proof). PDF, JPG or PNG,
+              up to 5 MB each.
             </p>
 
             {documentRow(
