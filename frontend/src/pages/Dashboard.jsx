@@ -15,6 +15,7 @@ import { FaIndianRupeeSign } from "react-icons/fa6";
 import Header from "../components/Header";
 import BottomNav from "../components/BottomNav";
 import { dashboard } from "../services/api";
+import { useNavigate } from "react-router-dom";
 
 const VENDOR_REGISTRATION_PATH = "/vendor-registration";
 
@@ -45,7 +46,7 @@ export default function Dashboard() {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const navigate = useNavigate();
   const loadDashboard = useCallback(async () => {
     try {
       setLoading(true);
@@ -53,7 +54,39 @@ export default function Dashboard() {
       const response = await dashboard();
       setDashboardData(response?.data || null);
     } catch (requestError) {
-      console.error("Dashboard loading error:", requestError);
+      console.error(
+        "Dashboard loading error:",
+        requestError
+      );
+
+      const status =
+        requestError?.response?.status;
+
+      if (status === 401) {
+
+        localStorage.removeItem(
+          "salesAccessToken"
+        );
+
+        localStorage.removeItem(
+          "salesUser"
+        );
+
+        sessionStorage.removeItem(
+          "salesAccessToken"
+        );
+
+        sessionStorage.removeItem(
+          "salesUser"
+        );
+
+        navigate("/", {
+          replace: true,
+        });
+
+        return;
+      }
+
       setError(
         requestError?.response?.data?.message ||
         requestError?.message ||

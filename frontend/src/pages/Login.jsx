@@ -11,7 +11,8 @@ import {
   FiMail,
   FiShield,
 } from "react-icons/fi";
-import { login } from "../services/api";
+import { login, dashboard } from "../services/api";
+
 
 export default function Login() {
   const navigate = useNavigate();
@@ -22,16 +23,6 @@ export default function Login() {
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const accessToken =
-      localStorage.getItem("salesAccessToken") ||
-      sessionStorage.getItem("salesAccessToken");
-
-    if (accessToken) {
-      navigate("/dashboard", { replace: true });
-    }
-  }, [navigate]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -75,13 +66,49 @@ export default function Login() {
       console.error("Sales login error:", requestError);
       setError(
         requestError?.response?.data?.message ||
-          requestError?.message ||
-          "Sign in failed. Check your credentials and try again."
+        requestError?.message ||
+        "Sign in failed. Check your credentials and try again."
       );
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const accessToken =
+      localStorage.getItem("salesAccessToken") ||
+      sessionStorage.getItem("salesAccessToken");
+
+    if (!accessToken) {
+      return;
+    }
+
+    dashboard()
+      .then(() => {
+        navigate("/dashboard", {
+          replace: true,
+        });
+      })
+      .catch(() => {
+
+        localStorage.removeItem(
+          "salesAccessToken"
+        );
+
+        localStorage.removeItem(
+          "salesUser"
+        );
+
+        sessionStorage.removeItem(
+          "salesAccessToken"
+        );
+
+        sessionStorage.removeItem(
+          "salesUser"
+        );
+      });
+
+  }, [navigate]);
 
   return (
     <>
@@ -92,9 +119,14 @@ export default function Login() {
           <div className="sales-login-orb sales-login-orb-two" />
 
           <header className="sales-login-brand">
-            <span className="sales-login-brand-mark">MG</span>
+            <img
+              src="/LOGO.svg"
+              alt="TEDOBIZ"
+              className="sales-login-logo"
+            />
+
             <span className="sales-login-brand-copy">
-              <strong>Milieu Global</strong>
+              <strong>TEDOBIZ</strong>
               <small>Business operations platform</small>
             </span>
           </header>
@@ -218,7 +250,38 @@ const styles = `
 .sales-login-page{width:100%;min-height:100vh;min-height:100dvh;padding:24px;display:flex;align-items:center;justify-content:center;overflow-x:hidden;background:radial-gradient(circle at 12% 15%,rgba(15,118,110,.15),transparent 28%),radial-gradient(circle at 88% 85%,rgba(255,138,76,.13),transparent 28%),#e7f0ef;color:var(--sl-text);font-family:"Inter",sans-serif}
 .sales-login-frame{position:relative;width:min(100%,430px);min-height:min(720px,calc(100dvh - 48px));padding:24px 20px 17px;overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(216,231,228,.96);border-radius:26px;background:linear-gradient(180deg,rgba(240,247,246,.98),rgba(255,255,255,.99));box-shadow:0 24px 60px rgba(24,50,59,.15),0 4px 12px rgba(24,50,59,.06)}
 .sales-login-frame:before{content:"";position:absolute;top:0;right:0;left:0;height:5px;background:linear-gradient(90deg,var(--sl-primary),var(--sl-accent))}.sales-login-orb{position:absolute;border-radius:50%;pointer-events:none}.sales-login-orb-one{top:70px;right:-78px;width:190px;height:190px;border:1px solid rgba(15,118,110,.12)}.sales-login-orb-two{left:-85px;bottom:75px;width:210px;height:210px;background:radial-gradient(circle,rgba(255,138,76,.1),transparent 68%)}
-.sales-login-brand{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px}.sales-login-brand-mark{width:46px;height:46px;display:grid;place-items:center;border:3px solid var(--sl-primary-soft);border-radius:14px;background:linear-gradient(145deg,var(--sl-primary-dark),var(--sl-primary));color:#fff;font-size:17px;font-weight:800;box-shadow:0 8px 18px rgba(15,118,110,.18)}.sales-login-brand-copy{display:flex;flex-direction:column;gap:2px}.sales-login-brand-copy strong{color:var(--sl-text);font-size:14px;letter-spacing:-.2px}.sales-login-brand-copy small{color:var(--sl-muted);font-size:8px}
+.sales-login-brand{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+.sales-login-logo{
+  width:auto;
+  height:56px;
+  object-fit:contain;
+  display:block;
+  flex-shrink:0;
+}
+.sales-login-brand-copy{display:flex;flex-direction:column;gap:2px}
+.sales-login-brand-copy{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.sales-login-brand-copy strong{
+  color:var(--sl-text);
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:-0.3px;
+}
+.sales-login-brand-copy small{
+  color:var(--sl-muted);
+  font-size:10px;
+  font-weight:500;
+}
 .sales-login-content{position:relative;z-index:2;width:100%;margin-top:auto;margin-bottom:auto;padding:22px 0 18px}.sales-login-intro{padding:0 8px 18px;text-align:center}.sales-login-intro-icon{width:44px;height:44px;margin:0 auto 11px;display:grid;place-items:center;border:1px solid #badbd6;border-radius:14px;background:var(--sl-primary-soft);color:var(--sl-primary);font-size:19px}.sales-login-intro-label{color:var(--sl-primary);font-size:8px;font-weight:800;letter-spacing:1.25px}.sales-login-intro h1{margin:7px 0 6px;color:var(--sl-text);font-size:27px;line-height:1.1;letter-spacing:-.9px}.sales-login-intro p{max-width:310px;margin:0 auto;color:var(--sl-muted);font-size:10px;line-height:1.55}.sales-login-security{width:fit-content;margin:12px auto 0;padding:7px 10px;display:flex;align-items:center;gap:5px;border:1px solid #badbd6;border-radius:13px;background:rgba(220,239,235,.7);color:var(--sl-primary-dark);font-size:8px}.sales-login-security svg{width:13px;height:13px}
 .sales-login-card{width:100%;padding:19px 17px 18px;border:1px solid var(--sl-line);border-radius:20px;background:rgba(255,255,255,.98);box-shadow:0 16px 35px rgba(24,50,59,.11),0 3px 8px rgba(24,50,59,.04)}.sales-login-card-heading{margin-bottom:16px}.sales-login-card-heading small{color:var(--sl-primary);font-size:8px;font-weight:800;letter-spacing:1.05px}.sales-login-card-heading h2{margin:5px 0;color:var(--sl-text);font-size:18px;letter-spacing:-.35px}.sales-login-card-heading p{margin:0;color:var(--sl-muted);font-size:9px;line-height:1.45}.sales-login-error{margin-bottom:13px;padding:10px 11px;display:flex;align-items:flex-start;gap:7px;border:1px solid #efc7ce;border-radius:10px;background:var(--sl-danger-soft);color:var(--sl-danger);font-size:9px;line-height:1.4}.sales-login-error svg{width:15px;height:15px;flex-shrink:0}
 .sales-login-field{margin-bottom:14px}.sales-login-field label,.sales-login-label-row label{display:block;margin-bottom:7px;color:var(--sl-text);font-size:9px;font-weight:700}.sales-login-label-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.sales-login-input{width:100%;height:49px;padding:0 11px 0 13px;display:flex;align-items:center;gap:9px;border:1px solid var(--sl-line);border-radius:12px;background:#fbfdfd;color:var(--sl-primary);transition:border-color .2s,box-shadow .2s,background-color .2s}.sales-login-input:hover{border-color:#afd3cd}.sales-login-input:focus-within{border-color:var(--sl-accent);background:#fff;box-shadow:0 0 0 4px rgba(255,138,76,.18)}.sales-login-input>svg{width:17px;height:17px;flex-shrink:0}.sales-login-input input{min-width:0;height:100%;flex:1;padding:0;border:0;outline:0;background:transparent;color:var(--sl-text);font-size:14px}.sales-login-input input::placeholder{color:#829398}.sales-password-toggle{width:31px;height:31px;display:grid;place-items:center;flex-shrink:0;padding:0;border:0;border-radius:9px;background:var(--sl-primary-soft);color:var(--sl-primary);cursor:pointer}.sales-password-toggle:hover{background:var(--sl-accent-soft);color:var(--sl-accent-dark)}.sales-password-toggle svg{width:16px;height:16px}

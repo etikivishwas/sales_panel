@@ -44,15 +44,22 @@ async function req(path, options = {}) {
   }
 
   if (!response.ok) {
+
     if (response.status === 401) {
       localStorage.removeItem("salesAccessToken");
       localStorage.removeItem("salesUser");
       sessionStorage.removeItem("salesAccessToken");
       sessionStorage.removeItem("salesUser");
+      window.location.replace("/");
+
+      throw new Error(
+        "Session expired. Please log in again."
+      );
     }
 
     throw new Error(
-      data?.message || `API request failed with status ${response.status}.`
+      data?.message ||
+      `API request failed with status ${response.status}.`
     );
   }
 
