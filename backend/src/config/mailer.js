@@ -13,7 +13,7 @@ async function sendVendorSetupEmail(toEmail, setupUrl, businessName) {
     <div style="font-family: Inter, Arial, sans-serif; max-width: 520px; margin: 0 auto;">
       
       <h2 style="color: #041627;">
-        Welcome to Milieu Global
+        Welcome to Tedobiz
       </h2>
 
       <p style="color: #44474c;">
@@ -53,9 +53,9 @@ async function sendVendorSetupEmail(toEmail, setupUrl, businessName) {
   `;
 
   await transporter.sendMail({
-    from: `"Milieu Global" <${process.env.GMAIL_USER}>`,
+    from: `"Tedobiz" <${process.env.GMAIL_USER}>`,
     to: toEmail,
-    subject: "Set up your Milieu Global vendor account",
+    subject: "Set up your Tedobiz vendor account",
     html,
   });
 }

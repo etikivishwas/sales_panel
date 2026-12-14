@@ -234,7 +234,7 @@ export default function Login() {
           </div>
 
           <footer className="sales-login-footer">
-            <span>Milieu Global Sales Panel</span>
+            <span>Tedobiz Sales Panel</span>
             <span>Secure access</span>
           </footer>
         </section>
